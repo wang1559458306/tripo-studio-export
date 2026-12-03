@@ -1,5 +1,7 @@
 # Tripo 模型导出工具
 
+**中文** | [English](README.en.md)
+
 从 [Tripo Studio](https://studio.tripo3d.com) 把 3D 模型抓到本地——自己生成的可以，公开资产里别人分享、你点开预览过的也可以，绕过网页版「导出」按钮的会员限制，支持 GLB / FBX / 带骨骼版本。
 
 > **用途边界**：处理的是浏览器在你浏览时已经下载到本地的模型文件，包括你自己账号生成的，也包括公开资产里别人分享、你点开看过的——只要点开预览，模型文件就会被浏览器缓存下来，原理和自己生成的完全一样。工具做的是"拦住浏览器本来就在下载的文件"，不是破解服务端。抓公开资产的模型请尊重原作者的授权：个人学习、参考没问题，商用或再分发前先确认原作者的许可。
@@ -248,7 +250,8 @@ obj.matrix_world = Matrix.Rotation(math.radians(angle), 4, 'Z') @ obj.matrix_wor
 │   └── glb.js              # GLB 头解析 / 指纹 / 内嵌块扫描
 └── docs/
     ├── TROUBLESHOOTING.md  # 故障排查
-    └── HOW-IT-WORKS.md     # 原理详解
+    ├── HOW-IT-WORKS.md     # 原理详解
+    └── COMPARISON.md       # 同类项目对比
 ```
 
 ---
