@@ -41,8 +41,10 @@ function main() {
     process.exit(1);
   }
 
-  // 两个参数 + 第二个像 .glb → 视为 in/out 模式
-  if (files.length === 2 && /\.glb$/i.test(files[1])) {
+  // 两个参数 + 第二个像 .glb 且还不存在 → 视为 in/out 模式。
+  // 第二个文件已存在时按批量模式处理（逐个解码），避免把已有的
+  // 第二个输入文件当输出覆盖掉。
+  if (files.length === 2 && /\.glb$/i.test(files[1]) && !fs.existsSync(files[1])) {
     return decode(files[0], files[1]);
   }
 

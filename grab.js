@@ -37,15 +37,15 @@ Tripo 模型导出工具
 `);
 }
 
-async function cmdList() {
-  if (!(await isReady())) {
-    console.error('调试端口 9222 无响应。请用 debug-edge 脚本启动 Edge。');
+async function cmdList(opts) {
+  if (!(await isReady(opts.port))) {
+    console.error(`调试端口 ${opts.port} 无响应。请用 debug-edge 脚本启动 Edge。`);
     process.exit(2);
   }
-  const pages = await listPages();
+  const pages = await listPages(opts.port);
   const tripo = pages.filter((p) => /tripo3d\.com/.test(p.url));
   if (!tripo.length) {
-    console.log('没有 Tripo 页面。先在内打开 studio.tripo3d.com。');
+    console.log('没有 Tripo 页面。先在浏览器里打开 studio.tripo3d.com。');
     return;
   }
   console.log(`找到 ${tripo.length} 个 Tripo 页面：\n`);
@@ -125,7 +125,7 @@ async function main() {
 
   switch (cmd) {
     case 'list':
-      return cmdList();
+      return cmdList(opts);
     case 'capture':
       if (!positional[0]) return usage();
       return cmdCapture(positional[0], opts);

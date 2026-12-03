@@ -53,7 +53,7 @@ debug-edge.bat
 
 # 3. 抓取
 node grab.js list                      # 看有哪些页面、各自 uuid
-node grab.js get 52e474ed -o ./out     # 拦截 + 下载 + 报指纹
+node grab.js get <uuid前8位> -o ./out     # 拦截 + 下载 + 报指纹
 ```
 
 下载下来的 GLB 如果是 meshopt 压缩的（指纹里会提示），再解码一次：
@@ -79,7 +79,7 @@ node grab.js get <uuid|关键词>           # 拦截 + 下载 + 指纹校验
   --port <端口>       调试端口（默认 9222）
 ```
 
-**能抓到四种模型**：
+**能抓到五种模型**：
 
 | 前缀 | 含义 |
 |---|---|
@@ -87,6 +87,7 @@ node grab.js get <uuid|关键词>           # 拦截 + 下载 + 指纹校验
 | `tripo_pbr_model_<uuid>` | PBR 版 |
 | `tripo_rigging_<uuid>` | **带骨骼版**（在 Tripo 里点过"绑骨"才有） |
 | `tripo_texture_<uuid>` | 纯贴图包 |
+| `tripo_convert_<uuid>` | 导出包（点「导出」时服务端打包的 zip，内含 fbx + 贴图） |
 
 也可能是 `.fbx` —— **智能网格（Smart Mesh）/ 重拓扑**导出的是 FBX，不是 GLB。
 

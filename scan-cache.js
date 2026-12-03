@@ -27,12 +27,30 @@ const path = require('path');
 const os = require('os');
 const { scanBufferForGlb } = require('./lib/glb');
 
-const LOCALAPPDATA = process.env.LOCALAPPDATA || path.join(os.homedir(), 'AppData', 'Local');
+// 各平台浏览器 User Data 目录。只写 Windows 路径的话，macOS/Linux 上
+// scan-cache 会静默扫不到任何东西（实测踩过）。
+function browserRoots() {
+  const home = os.homedir();
+  if (process.platform === 'win32') {
+    const local = process.env.LOCALAPPDATA || path.join(home, 'AppData', 'Local');
+    return {
+      edge: path.join(local, 'Microsoft', 'Edge', 'User Data'),
+      chrome: path.join(local, 'Google', 'Chrome', 'User Data'),
+    };
+  }
+  if (process.platform === 'darwin') {
+    return {
+      edge: path.join(home, 'Library', 'Application Support', 'Microsoft Edge'),
+      chrome: path.join(home, 'Library', 'Application Support', 'Google', 'Chrome'),
+    };
+  }
+  return {
+    edge: path.join(home, '.config', 'microsoft-edge'),
+    chrome: path.join(home, '.config', 'google-chrome'),
+  };
+}
 
-const BROWSER_ROOTS = {
-  edge: path.join(LOCALAPPDATA, 'Microsoft', 'Edge', 'User Data'),
-  chrome: path.join(LOCALAPPDATA, 'Google', 'Chrome', 'User Data'),
-};
+const BROWSER_ROOTS = browserRoots();
 
 function parseArgs(argv) {
   const o = { out: './out', browsers: ['edge', 'chrome'], minBytes: 100000, maxFileBytes: 600 * 1024 * 1024 };

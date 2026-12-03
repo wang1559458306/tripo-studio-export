@@ -1,7 +1,7 @@
 {
   "name": "tripo-model-grabber",
   "version": "1.0.0",
-  "description": "从 Tripo Studio 导出自己生成的 3D 模型（GLB/FBX/带骨骼），绕过网页版导出按钮的会员限制",
+  "description": "从 Tripo Studio 导出 3D 模型（自己生成的 + 公开资产预览过的，GLB/FBX/带骨骼），绕过网页版导出按钮的会员限制",
   "main": "grab.js",
   "bin": {
     "tripo-grab": "grab.js",
@@ -44,6 +44,7 @@
     "lib/",
     "docs/",
     "README.md",
+    "README.en.md",
     "LICENSE"
   ],
   "dependencies": {}

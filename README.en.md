@@ -54,7 +54,7 @@ debug-edge.bat
 
 # 3. Grab it
 node grab.js list                      # list pages and their uuids
-node grab.js get 52e474ed -o ./out     # intercept + download + fingerprint
+node grab.js get <first-8-of-uuid> -o ./out     # intercept + download + fingerprint
 ```
 
 If the downloaded GLB is meshopt-compressed (the fingerprint output will say so), decode it once more:
@@ -80,7 +80,7 @@ Options:
   --port <port>       debug port (default 9222)
 ```
 
-**Four kinds of models can be captured**:
+**Five kinds of models can be captured**:
 
 | Prefix | Meaning |
 |---|---|
@@ -88,6 +88,7 @@ Options:
 | `tripo_pbr_model_<uuid>` | PBR version |
 | `tripo_rigging_<uuid>` | **Rigged version** (exists only after you rig the model in Tripo) |
 | `tripo_texture_<uuid>` | Texture-only package |
+| `tripo_convert_<uuid>` | Export bundle (zip packed server-side when you click Export; contains fbx + textures) |
 
 It may also be `.fbx` — **Smart Mesh / retopology** exports FBX, not GLB.
 

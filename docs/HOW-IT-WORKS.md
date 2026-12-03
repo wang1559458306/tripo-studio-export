@@ -97,8 +97,8 @@ tripo_texture_<uuid>_meshopt.glb    纯贴图包
 CDN 直链形如：
 
 ```
-https://studio.cdn.tripo3d.com/tripo-studio/20261125/89b6582c-.../tripo_model_89b6582c-....fbx
-  ?auth_key=1795737600-tmFDLLjG-0-a73fc6aaac826622d46e458165ff4e61
+https://studio.cdn.tripo3d.com/tripo-studio/<日期>/<模型uuid>/tripo_model_<模型uuid>.fbx
+  ?auth_key=<过期时间戳>-<随机串>-0-<HMAC签名>
 ```
 
 `auth_key` 是**每个文件单独签名**的，包含：
@@ -191,7 +191,7 @@ Node 的 `fs.openSync(path, 'r')` 在 Windows 上默认用的是"允许共享读
 
 ### 判据
 
-Tripo 页面右上角显示：
+Tripo 页面左上角显示：
 
 ```
 面      1930088

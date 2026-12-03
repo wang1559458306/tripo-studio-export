@@ -59,9 +59,16 @@ def main():
     has_arm = any(o.type == "ARMATURE" for o in bpy.context.scene.objects)
     print("原始: %d 个网格, %d 面, 骨骼=%s" % (len(meshes), total, has_arm))
 
-    # 清理 Tripo 包里夹带的杂项网格（无骨骼、无材质、面数极少的球体）
+    # 清理 Tripo 包里夹带的杂项网格（无骨骼、无材质、面数极少的球体）。
+    # 保护条件：只在带骨骼的模型上按"无顶点组"删 —— 静态模型本来就
+    # 没有顶点组，按这个条件删会误伤合法的小部件。名字明确是垃圾球的
+    # （棱角球）任何情况都删。
     for obj in list(bpy.context.scene.objects):
-        if obj.type == "MESH" and len(obj.vertex_groups) == 0 and len(obj.data.polygons) < 200:
+        if obj.type != "MESH" or len(obj.data.polygons) >= 200:
+            continue
+        is_junk_ball = "棱角球" in obj.name
+        unweighted_in_rig = has_arm and len(obj.vertex_groups) == 0
+        if is_junk_ball or unweighted_in_rig:
             print("  删除杂项网格:", obj.name, len(obj.data.polygons), "面")
             bpy.data.objects.remove(obj, do_unlink=True)
 
