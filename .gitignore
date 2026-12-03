@@ -1,0 +1,24 @@
+# 依赖与产物
+
+node_modules/
+out/
+*.glb
+*.gltf
+*.fbx
+*.obj
+*.zip
+*.part
+*.blend
+*.png
+*.jpg
+*.jpeg
+
+# 但保留文档里引用的
+!docs/**/*.png
+
+# 日志与临时
+*.log
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

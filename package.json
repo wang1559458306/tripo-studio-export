@@ -1,0 +1,50 @@
+{
+  "name": "tripo-model-grabber",
+  "version": "1.0.0",
+  "description": "从 Tripo Studio 导出自己生成的 3D 模型（GLB/FBX/带骨骼），绕过网页版导出按钮的会员限制",
+  "main": "grab.js",
+  "bin": {
+    "tripo-grab": "grab.js",
+    "tripo-scan": "scan-cache.js",
+    "tripo-decode": "decode-meshopt.js"
+  },
+  "scripts": {
+    "list": "node grab.js list",
+    "scan": "node scan-cache.js",
+    "test": "node test/fingerprint.test.js"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "keywords": [
+    "tripo",
+    "tripo3d",
+    "3d-model",
+    "glb",
+    "fbx",
+    "gltf",
+    "meshopt",
+    "chrome-devtools-protocol",
+    "cdp",
+    "model-export",
+    "blender"
+  ],
+  "author": "",
+  "license": "MIT",
+  "files": [
+    "grab.js",
+    "scan-cache.js",
+    "decode-meshopt.js",
+    "inspect-model.py",
+    "to-fbx.py",
+    "to-mixamo.py",
+    "debug-edge.bat",
+    "debug-edge.ps1",
+    "debug-browser.sh",
+    "lib/",
+    "docs/",
+    "README.md",
+    "LICENSE"
+  ],
+  "dependencies": {}
+}
