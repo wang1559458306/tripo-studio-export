@@ -2,6 +2,8 @@
 
 **中文** | [English](README.en.md)
 
+支持 [Tripo Studio 国际站](https://studio.tripo3d.ai/workspace/generate) 和 `studio.tripo3d.com`。启动脚本默认打开国际站。两个站点同时打开同一模型时，命令行可用带引号的完整页面网址指定站点。
+
 从 [Tripo Studio](https://studio.tripo3d.com) 把 3D 模型抓到本地——自己生成的可以，公开资产里别人分享、你点开预览过的也可以，绕过网页版「导出」按钮的会员限制，支持 GLB / FBX / 带骨骼版本。
 
 > **用途边界**：处理的是浏览器在你浏览时已经下载到本地的模型文件，包括你自己账号生成的，也包括公开资产里别人分享、你点开看过的——只要点开预览，模型文件就会被浏览器缓存下来，原理和自己生成的完全一样。工具做的是"拦住浏览器本来就在下载的文件"，不是破解服务端。抓公开资产的模型请尊重原作者的授权：个人学习、参考没问题，商用或再分发前先确认原作者的许可。
@@ -28,6 +30,25 @@ Edge (CDP:9222) ──拦截 Network.requestWillBeSent──▶ 拿到 .glb / .f
 
 ## 快速开始
 
+### Windows 图形版
+
+在 64 位 Windows 上安装 Node.js 22 或更高版本和 Microsoft Edge。构建使用系统的 .NET Framework 4.x 和 WPF，无需 Visual Studio。在仓库根目录用 PowerShell 运行以下命令。
+
+```powershell
+npm.cmd ci
+.\gui\build.ps1
+& ".\Tripo 模型下载器.exe"
+```
+
+此后可直接双击仓库根目录的 **Tripo 模型下载器.exe**，请保留相邻的源文件和依赖目录。
+
+1. 点击「打开 Tripo」，在专用 Edge 窗口打开有权保存的模型。支持 `studio.tripo3d.ai` 和 `studio.tripo3d.com`，登录及网站验证请在该窗口完成。
+2. 打开带模型编号的独立详情页，等三维预览加载完成。列表每 4 秒更新，也可以点「刷新」。没有独立地址的空工作台不会出现在列表中。
+3. 选中模型，确认保存目录，点击「下载并自动解码」。程序会刷新所选页面，操作期间请保持该页打开。请先保存未提交的网页编辑。
+4. 完成后点击「定位文件」。默认保存到项目的 `out` 目录，同名文件自动编号。换目录后程序会记住选择。
+
+图形版只处理完整的 GLB 预览，自动解码 Meshopt，并检查网格与贴图数量。工作台生成的 FBX、ZIP 和不提供完整 GLB 预览的页面不适用。使用后请关闭专用 Edge 窗口。
+
 ### 环境要求
 
 | 依赖 | 版本 | 说明 |
@@ -35,7 +56,7 @@ Edge (CDP:9222) ──拦截 Network.requestWillBeSent──▶ 拿到 .glb / .f
 | Node.js | **≥ 22** | 必须。用到全局 `WebSocket`，22 以下要额外装 `ws` |
 | Edge 或 Chrome | 任意较新版本 | 用来登录 Tripo |
 | Blender | 4.x（可选） | 只在需要 FBX 转换 / 减面 / 预览时用 |
-| `@gltf-transform/cli` | 最新 | 由 npx 自动拉取，无需手动装 |
+| glTF Transform、meshoptimizer | 见锁文件 | 首次解码或运行测试前在仓库根目录执行 `npm ci` |
 
 ### 三步走
 
@@ -263,13 +284,13 @@ obj.matrix_world = Matrix.Rotation(math.radians(angle), 4, 'Z') @ obj.matrix_wor
 按顺序排查：① 页面是否真的显示了模型（先手动点一下）② 是否还登录着 ③ `--wait` 加大到 60000 ④ 看 `docs/TROUBLESHOOTING.md`
 
 **Q: 下载返回 403？**
-`auth_key` 过期了。重新跑一次 `grab.js get`，会重新拦截到新签名。
+签名可能过期，也可能只允许浏览器中的预览请求。`get` 优先保存已加载的完整 GLB。如果无法读取，请在浏览器中确认页面能正常预览。
 
 **Q: 面数和页面上显示的不一致？**
 抓错模型了。页面上「面 / 顶点」的数字是唯一可靠的判据，`grab.js` 下载后会自动打印指纹供对比。
 
 **Q: 能不能不关浏览器？**
-不能。同一 user-data-dir 无法加调试端口。如果实在不想关，用 `scan-cache.js`（但只能拿 GLB）。
+Windows 图形版使用独立的 Edge 配置，不会关闭现有窗口。原有调试脚本会关闭浏览器，运行前请保存工作。
 
 ---
 

@@ -19,7 +19,7 @@ setlocal
 set "PORT=%~1"
 if "%PORT%"=="" set "PORT=9222"
 set "STARTURL=%~2"
-if "%STARTURL%"=="" set "STARTURL=https://studio.tripo3d.com/workspace/generate"
+if "%STARTURL%"=="" set "STARTURL=https://studio.tripo3d.ai/workspace/generate"
 
 echo.
 echo  [1/3] 关闭现有 Edge ...

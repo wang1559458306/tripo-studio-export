@@ -13,7 +13,7 @@
 set -euo pipefail
 
 PORT="${1:-9222}"
-START_URL="${2:-https://studio.tripo3d.com/workspace/generate}"
+START_URL="${2:-https://studio.tripo3d.ai/workspace/generate}"
 
 echo
 echo "[1/3] 关闭现有浏览器 ..."

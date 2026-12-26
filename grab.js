@@ -15,8 +15,8 @@
 
 const fs = require('fs');
 const path = require('path');
-const { listPages, isReady, pickPage } = require('./lib/cdp');
-const { captureModelUrls, parseModelUrl } = require('./lib/tripo-urls');
+const { listPages, isReady } = require('./lib/cdp');
+const { isStudioPage, captureModelUrls, parseModelUrl } = require('./lib/tripo-urls');
 const { download, safeName } = require('./lib/download');
 const { fingerprint } = require('./lib/glb');
 
@@ -33,19 +33,19 @@ Tripo 模型导出工具
   --wait <毫秒>      刷新后等待时长，默认 35000（模型大 / 网慢就加大）
   --port <端口>      调试端口，默认 9222
 
-前提：Edge 必须带 --remote-debugging-port=9222 启动，且已登录 Tripo。
+支持 studio.tripo3d.ai 和 studio.tripo3d.com。请在专用 Edge 窗口登录对应站点。
 `);
 }
 
 async function cmdList(opts) {
   if (!(await isReady(opts.port))) {
-    console.error(`调试端口 ${opts.port} 无响应。请用 debug-edge 脚本启动 Edge。`);
+    console.error(`调试端口 ${opts.port} 无响应。请通过图形版或调试启动脚本打开浏览器。`);
     process.exit(2);
   }
   const pages = await listPages(opts.port);
-  const tripo = pages.filter((p) => /tripo3d\.com/.test(p.url));
+  const tripo = pages.filter(isStudioPage);
   if (!tripo.length) {
-    console.log('没有 Tripo 页面。先在浏览器里打开 studio.tripo3d.com。');
+    console.log('请先在专用浏览器中打开 studio.tripo3d.ai 或 studio.tripo3d.com。');
     return;
   }
   console.log(`找到 ${tripo.length} 个 Tripo 页面：\n`);
@@ -70,14 +70,15 @@ async function cmdCapture(keyword, opts) {
   for (const u of urls) {
     const info = parseModelUrl(u);
     console.log(`  [${info.kind}] ${info.ext}  uuid=${info.uuid}`);
-    console.log(`  ${u}\n`);
+    if (!opts.previewGlbs) console.log(`  ${u}\n`);
   }
   return urls;
 }
 
 async function cmdGet(keyword, opts) {
   fs.mkdirSync(opts.outDir, { recursive: true });
-  const urls = await cmdCapture(keyword, opts);
+  const previewGlbs = new Map();
+  const urls = await cmdCapture(keyword, { ...opts, previewGlbs, hardReload: false });
   if (!urls || !urls.length) return;
 
   console.log('='.repeat(60));
@@ -93,15 +94,24 @@ async function cmdGet(keyword, opts) {
       continue;
     }
     try {
-      const r = await download(u, dest);
-      console.log(`  ✓ ${name}  ${(r.bytes / 1048576).toFixed(2)} MB`);
-      if (info.ext === 'glb' || info.ext === 'gltf') {
+      const data = previewGlbs.get(u);
+      let bytes;
+      if (data) {
+        fs.writeFileSync(dest, data, { flag: 'wx' });
+        bytes = data.length;
+        previewGlbs.delete(u);
+      } else {
+        bytes = (await download(u, dest)).bytes;
+      }
+      console.log(`  ✓ ${name}  ${(bytes / 1048576).toFixed(2)} MiB${data ? '（浏览器预览）' : ''}`);
+      if (info.ext === 'glb') {
         const fp = fingerprint(dest);
         console.log(`    指纹: 顶点 ${fp.verts} / 面 ${fp.tris}` +
           ` / 贴图 ${fp.images} / 骨骼 ${fp.skins}` +
           (fp.compressed ? '  [meshopt 压缩，需解码]' : ''));
       }
     } catch (e) {
+      process.exitCode = 1;
       console.error(`  ✗ ${name}: ${e.message}`);
     }
   }

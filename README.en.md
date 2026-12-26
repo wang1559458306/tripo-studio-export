@@ -2,6 +2,8 @@
 
 [中文](README.md) | **English**
 
+The launchers default to [Tripo Studio](https://studio.tripo3d.ai/workspace/generate). Both `studio.tripo3d.ai` and `studio.tripo3d.com` are supported. When the same model is open on both sites, pass the full page URL in quotes to the CLI.
+
 Grab 3D models from [Tripo Studio](https://studio.tripo3d.com) to your local disk — your own generations, and public-asset models shared by others that you opened for preview. Bypasses the web export button's subscription gate. Supports GLB / FBX / rigged versions.
 
 > **Scope**: This tool works on model files your browser has already downloaded while you were viewing them — models generated under your own account, and public-asset models shared by others that you opened. The moment you open a preview, the model file is cached by the browser; the mechanism is identical for your own models and public ones. The tool intercepts files the browser is already downloading; it does not crack the server. For public-asset models, respect the original author's license: personal study and reference are fine; check the license before commercial use or redistribution.
@@ -28,6 +30,20 @@ Edge (CDP:9222) ──intercept Network.requestWillBeSent──▶ get .glb / .f
 
 ## Quick start
 
+### Windows desktop app
+
+The Chinese-language UI uses Edge, Node.js 22+ and the .NET Framework 4.x WPF compiler on 64-bit Windows. Run these commands in PowerShell from the repository root.
+
+```powershell
+npm.cmd ci
+.\gui\build.ps1
+& ".\Tripo 模型下载器.exe"
+```
+
+Keep the executable in the repository root. Click **打开 Tripo** to open a separate Edge profile, sign in there and open a model detail page you have permission to save. Tabs with a model UUID appear automatically. Select a tab and click **下载并自动解码** to save a self-contained GLB. Save any pending edits first, as this refreshes the selected page. You can cancel the operation or change the destination. The default is `out/`, and existing files are preserved.
+
+The GUI handles complete GLB previews only. It decodes Meshopt data and checks mesh and texture counts. Use the CLI for other formats. Close the dedicated Edge window when finished.
+
 ### Requirements
 
 | Dependency | Version | Notes |
@@ -35,7 +51,7 @@ Edge (CDP:9222) ──intercept Network.requestWillBeSent──▶ get .glb / .f
 | Node.js | **≥ 22** | Required. Uses the global `WebSocket`; below 22 you'd need the `ws` package |
 | Edge or Chrome | Any recent version | Used to log in to Tripo |
 | Blender | 4.x (optional) | Only for FBX conversion / decimation / previews |
-| `@gltf-transform/cli` | Latest | Fetched automatically via npx |
+| glTF Transform and meshoptimizer | Pinned in lockfile | Run `npm ci` before decoding or running tests |
 
 ### Three steps
 
@@ -264,13 +280,13 @@ obj.matrix_world = Matrix.Rotation(math.radians(angle), 4, 'Z') @ obj.matrix_wor
 Check in order: ① the page actually shows the model (click it manually first) ② you're still logged in ③ raise `--wait` to 60000 ④ see `docs/TROUBLESHOOTING.md`.
 
 **Q: Download returns 403?**
-The `auth_key` expired. Run `grab.js get` again to intercept a fresh signature.
+The URL may have expired or the request may only work inside the browser. The `get` command first tries to save a completed GLB preview. Check that the model loads in the browser.
 
 **Q: Face count doesn't match the page?**
 You grabbed the wrong model. The "faces / vertices" numbers on the page are the only reliable criterion; `grab.js` prints the fingerprint after download for comparison.
 
 **Q: Can I avoid closing the browser?**
-No. A debug port can't be added to a user-data-dir that's already in use. If you really can't close it, use `scan-cache.js` (GLB only).
+The Windows GUI starts a dedicated Edge profile without closing existing windows. The original debug scripts close the browser, so save your work before running them.
 
 ---
 

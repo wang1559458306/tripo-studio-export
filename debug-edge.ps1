@@ -27,7 +27,7 @@
 #>
 param(
     [int]$Port = 9222,
-    [string]$StartUrl = "https://studio.tripo3d.com/workspace/generate"
+    [string]$StartUrl = "https://studio.tripo3d.ai/workspace/generate"
 )
 
 $ErrorActionPreference = 'Stop'

@@ -11,7 +11,7 @@
   "scripts": {
     "list": "node grab.js list",
     "scan": "node scan-cache.js",
-    "test": "node test/fingerprint.test.js"
+    "test": "node test/fingerprint.test.js && node --test test/studio.test.js test/gui.test.js"
   },
   "engines": {
     "node": ">=22"
@@ -41,11 +41,16 @@
     "debug-edge.bat",
     "debug-edge.ps1",
     "debug-browser.sh",
+    "gui/",
     "lib/",
     "docs/",
     "README.md",
     "README.en.md",
     "LICENSE"
   ],
-  "dependencies": {}
+  "dependencies": {
+    "@gltf-transform/core": "4.5.1",
+    "@gltf-transform/extensions": "4.5.1",
+    "meshoptimizer": "1.2.0"
+  }
 }
