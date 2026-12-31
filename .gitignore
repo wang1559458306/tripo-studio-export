@@ -22,3 +22,6 @@ out/
 Thumbs.db
 .vscode/
 .idea/
+
+# Windows GUI build
+/Tripo 模型下载器.exe
