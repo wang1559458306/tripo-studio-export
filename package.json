@@ -30,7 +30,7 @@
     "blender"
   ],
   "author": "",
-  "license": "MIT",
+  "license": "SEE LICENSE IN LICENSE",
   "files": [
     "grab.js",
     "scan-cache.js",

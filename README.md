@@ -302,4 +302,4 @@ Windows 图形版使用独立的 Edge 配置，不会关闭现有窗口。原有
 
 ## License
 
-MIT
+[MIT + NO CLAUDE License (MITNC-1.0)](LICENSE)
