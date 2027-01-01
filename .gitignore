@@ -25,3 +25,7 @@ Thumbs.db
 
 # Windows GUI build
 /Tripo 模型下载器.exe
+
+# macOS GUI build
+/gui/macos/.electron-cache/
+/Tripo 模型下载器.app/

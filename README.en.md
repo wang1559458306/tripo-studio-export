@@ -44,6 +44,18 @@ Keep the executable in the repository root. Click **打开 Tripo** to open a sep
 
 The GUI handles complete GLB previews only. It decodes Meshopt data and checks mesh and texture counts. Use the CLI for other formats. Close the dedicated Edge window when finished.
 
+### macOS desktop app
+
+Same layout and flow as the Windows app (model list, preview, save location, download / cancel). The shell is Electron and reuses `gui/worker.js`; it picks Microsoft Edge, Google Chrome, Chromium, then Brave automatically.
+
+```bash
+npm ci
+bash gui/macos/build.sh
+open "Tripo 模型下载器.app"
+```
+
+Requires macOS 12 or later (Apple Silicon or Intel; the script follows your machine, or pass `ELECTRON_ARCH=arm64`). The build downloads and verifies the Electron runtime into `gui/macos/.electron-cache/` and leaves `Tripo 模型下载器.app` in the repository root — it calls the adjacent `gui/worker.js` and `node_modules`, so don't move it to /Applications on its own. No system Node.js is needed (the app bundles its own runtime). Offline builds can pass `ELECTRON_ZIP=/path/to/electron-v45.8.2-darwin-<arch>.zip`.
+
 ### Requirements
 
 | Dependency | Version | Notes |
@@ -107,6 +119,33 @@ Options:
 | `tripo_convert_<uuid>` | Export bundle (zip packed server-side when you click Export; contains fbx + textures) |
 
 It may also be `.fbx` — **Smart Mesh / retopology** exports FBX, not GLB.
+
+### `grab.js batch` — export every model page in one run
+
+Refreshes each Studio model page in order, intercepts its model URLs and downloads them. Optional keywords filter pages by URL substring.
+
+```bash
+node grab.js batch                        # every model detail page
+node grab.js batch pbr rigging -o ./out   # only pages whose URL contains pbr / rigging
+node grab.js batch --decode               # decode meshopt after downloading
+node grab.js batch --concurrency 4        # parallel downloads (default 2, max 8)
+node grab.js batch --json > result.json   # JSON summary on stdout, progress on stderr
+```
+
+- Pages are refreshed one at a time; links within a page download concurrently, and a URL seen on several pages is fetched once;
+- **Resumable downloads**: an existing `.part` resumes with `Range`; if the server ignores it, the file restarts cleanly. Exhausted retries keep `.part` so the next run continues. 403 (`auth_key` expired) is not retried;
+- `<out>/manifest.json` is updated atomically after every file (name, uuid, kind, bytes, sha256, verts / tris / images / skins, compression flag, decoded output, error). Re-running only finishes what is missing; existing files are not re-downloaded but still get verified and decoded;
+- GLB header length is compared against the real file size — truncated files are reported as failures, never as success. Decoding must keep vertex / triangle / image / skin counts identical or it fails;
+- Exit code is 1 if any entry failed.
+
+### `grab.js verify` — offline verification
+
+```bash
+node grab.js verify ./out/*.glb
+node grab.js verify ./out/tripo_model_xxx.glb --expect 1011552,1930088   # verts,tris
+```
+
+Prints size, fingerprint and sha256; exits 1 on truncated files, non-GLB input, or `--expect` mismatch.
 
 ### `scan-cache.js` — cache fallback (no debug port)
 
@@ -264,8 +303,19 @@ obj.matrix_world = Matrix.Rotation(math.radians(angle), 4, 'Z') @ obj.matrix_wor
 ├── lib/
 │   ├── cdp.js              # minimal CDP client (zero dependencies)
 │   ├── tripo-urls.js       # URL interception and parsing
-│   ├── download.js         # Node https download (with retries)
+│   ├── download.js         # Node https download (resume / retries)
+│   ├── batch.js            # batch command: bulk export + manifest
 │   └── glb.js              # GLB header parsing / fingerprint / embedded chunk scan
+├── gui/
+│   ├── worker.js           # shared background worker (JSON lines)
+│   ├── App.cs / Main.xaml  # Windows UI (WPF)
+│   ├── build.ps1           # Windows build
+│   └── macos/              # macOS UI (Electron)
+│       ├── main.js         # main process: window / worker / browser launch
+│       ├── preload.js
+│       ├── helpers.js
+│       ├── renderer/       # UI (index.html / app.js / styles.css)
+│       └── build.sh        # macOS build
 └── docs/
     ├── TROUBLESHOOTING.md  # troubleshooting
     ├── HOW-IT-WORKS.md     # how it works

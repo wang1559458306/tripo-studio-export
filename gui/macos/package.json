@@ -1,0 +1,8 @@
+{
+  "name": "tripo-model-downloader",
+  "productName": "Tripo 模型下载器",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Tripo Studio 模型下载器 macOS 外壳（复用 gui/worker.js）",
+  "main": "main.js"
+}

@@ -11,7 +11,7 @@
   "scripts": {
     "list": "node grab.js list",
     "scan": "node scan-cache.js",
-    "test": "node test/fingerprint.test.js && node --test test/studio.test.js test/gui.test.js"
+    "test": "node test/fingerprint.test.js && node --test test/studio.test.js test/download.test.js test/batch.test.js test/macos.test.js test/gui.test.js"
   },
   "engines": {
     "node": ">=22"

@@ -49,6 +49,18 @@ npm.cmd ci
 
 图形版只处理完整的 GLB 预览，自动解码 Meshopt，并检查网格与贴图数量。工作台生成的 FBX、ZIP 和不提供完整 GLB 预览的页面不适用。使用后请关闭专用 Edge 窗口。
 
+### macOS 图形版
+
+界面、操作与 Windows 版一致（模型列表 / 预览 / 保存位置 / 下载·取消），外壳用 Electron，后台仍复用 `gui/worker.js`。浏览器按 Microsoft Edge → Google Chrome → Chromium → Brave 的顺序自动选择。
+
+```bash
+npm ci
+bash gui/macos/build.sh
+open "Tripo 模型下载器.app"
+```
+
+需要 macOS 12 及以上（Apple Silicon / Intel 均可，默认跟随本机架构；`ELECTRON_ARCH=arm64` 可强制指定）。构建脚本会把 Electron 运行时下载并校验到 `gui/macos/.electron-cache/`，产物 `Tripo 模型下载器.app` 留在仓库根目录——它要调用旁边的 `gui/worker.js` 和 `node_modules`，别单独拖进「应用程序」。不需要系统装 Node（使用应用内置的运行时）；离线可用 `ELECTRON_ZIP=/path/to/electron-v45.8.2-darwin-<arch>.zip` 复用现成的包。
+
 ### 环境要求
 
 | 依赖 | 版本 | 说明 |
@@ -111,6 +123,33 @@ node grab.js get <uuid|关键词>           # 拦截 + 下载 + 指纹校验
 | `tripo_convert_<uuid>` | 导出包（点「导出」时服务端打包的 zip，内含 fbx + 贴图） |
 
 也可能是 `.fbx` —— **智能网格（Smart Mesh）/ 重拓扑**导出的是 FBX，不是 GLB。
+
+### `grab.js batch` —— 批量导出多个模型
+
+一次把浏览器里所有带独立地址的模型页按顺序刷新、拦截、下载（`<关键词...>` 按页面 URL 子串过滤）：
+
+```bash
+node grab.js batch                        # 所有模型详情页
+node grab.js batch pbr rigging -o ./out   # 只处理 URL 含 pbr / rigging 的页面
+node grab.js batch --decode               # 下载后顺手解码 meshopt
+node grab.js batch --concurrency 4        # 同时下 4 个文件（默认 2，上限 8）
+node grab.js batch --json > result.json   # stdout 只输出 JSON 汇总，过程日志走 stderr
+```
+
+- 逐页串行刷新，单页内的多条链接并发下载；同一链接跨页只下一次；
+- **断点续传**：`.part` 已存在时带 `Range` 续传，服务器不支持就自动从头下；重试耗尽仍失败会保留 `.part`，重跑接着下。403（`auth_key` 过期）不重试；
+- 每处理完一个文件就原子更新 `<out>/manifest.json`（文件名、uuid、类型、字节数、sha256、顶点 / 面 / 贴图 / 骨骼、是否压缩、解码产物、失败原因），中断后重跑只补齐没做完的部分；已存在的文件不重下，但仍会补做指纹与解码校验；
+- GLB 会核对头里声明的总长与实际大小，截断的文件记失败而不是当成功；解码前后比对顶点 / 面 / 贴图 / 骨骼数，不一致直接报错；
+- 有失败条目时退出码为 1。
+
+### `grab.js verify` —— 离线校验
+
+```bash
+node grab.js verify ./out/*.glb
+node grab.js verify ./out/tripo_model_xxx.glb --expect 1011552,1930088   # 顶点数,面数
+```
+
+打印大小、指纹与 sha256；文件截断、不是 GLB 或 `--expect` 对不上时退出码为 1。
 
 ### `scan-cache.js` —— 缓存兜底（不开调试端口）
 
@@ -268,8 +307,19 @@ obj.matrix_world = Matrix.Rotation(math.radians(angle), 4, 'Z') @ obj.matrix_wor
 ├── lib/
 │   ├── cdp.js              # 极简 CDP 客户端（零依赖）
 │   ├── tripo-urls.js       # URL 拦截与解析
-│   ├── download.js         # Node https 下载（带重试）
+│   ├── download.js         # Node https 下载（断点续传 / 重试）
+│   ├── batch.js            # batch 子命令：批量导出 + manifest
 │   └── glb.js              # GLB 头解析 / 指纹 / 内嵌块扫描
+├── gui/
+│   ├── worker.js           # 界面共用的后台 worker（JSON 行协议）
+│   ├── App.cs / Main.xaml  # Windows 界面（WPF）
+│   ├── build.ps1           # Windows 构建
+│   └── macos/              # macOS 界面（Electron）
+│       ├── main.js         # 主进程：窗口 / 启动 worker / 拉起浏览器
+│       ├── preload.js
+│       ├── helpers.js
+│       ├── renderer/       # 界面（index.html / app.js / styles.css）
+│       └── build.sh        # macOS 构建
 └── docs/
     ├── TROUBLESHOOTING.md  # 故障排查
     ├── HOW-IT-WORKS.md     # 原理详解
