@@ -15,21 +15,22 @@
 const fs = require('fs');
 const path = require('path');
 
-async function decode(input, output) {
+async function decode(input, output, { log = console.log } = {}) {
   const { NodeIO } = require('@gltf-transform/core');
   const { ALL_EXTENSIONS, EXTMeshoptCompression } = require('@gltf-transform/extensions');
   const { MeshoptDecoder } = await import('meshoptimizer');
   await MeshoptDecoder.ready;
   const io = new NodeIO().registerExtensions(ALL_EXTENSIONS)
     .registerDependencies({ 'meshopt.decoder': MeshoptDecoder });
-  console.log(`解码 ${path.basename(input)} → ${path.basename(output)}`);
+  log(`解码 ${path.basename(input)} → ${path.basename(output)}`);
   const document = await io.readBinary(fs.readFileSync(input));
   for (const extension of document.getRoot().listExtensionsUsed()) {
     if (extension.extensionName === EXTMeshoptCompression.EXTENSION_NAME) extension.dispose();
   }
   const glb = await io.writeBinary(document);
   fs.writeFileSync(output, glb, { flag: 'wx' });
-  console.log(`  完成 ${(glb.length / 1048576).toFixed(2)} MiB`);
+  log(`  完成 ${(glb.length / 1048576).toFixed(2)} MiB`);
+  return { bytes: glb.length };
 }
 
 async function main() {
@@ -62,7 +63,11 @@ async function main() {
   }
 }
 
-main().catch(error => {
-  console.error('解码失败：', error.message);
-  process.exitCode = 1;
-});
+if (require.main === module) {
+  main().catch(error => {
+    console.error('解码失败：', error.message);
+    process.exitCode = 1;
+  });
+}
+
+module.exports = { decode };
