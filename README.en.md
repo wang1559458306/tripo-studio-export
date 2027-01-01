@@ -298,4 +298,4 @@ This tool exports 3D models your browser has already downloaded locally (your ow
 
 ## License
 
-MIT
+[MIT + NO CLAUDE License (MITNC-1.0)](LICENSE)
